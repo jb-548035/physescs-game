@@ -42,6 +42,7 @@ function queryDomElements() {
         hudTimer: document.getElementById('hud-timer'), // HUD elapsed seconds readout
         hudAttempts: document.getElementById('hud-attempts'), // HUD attempt counter
         hudReadouts: document.getElementById('hud-readouts'), // HUD live physics readout
+        galleryBackBtn: document.getElementById('gallery-back-btn'), // Gallery return-to-welcome button
         helpBtn: document.getElementById('hud-help-btn'), // "?" button to reopen dialogue
         rotateOverlay: document.getElementById('rotate-overlay'), // Portrait-phone rotate prompt
         toast: document.getElementById('toast-banner'), // Bottom status toast banner
@@ -94,7 +95,7 @@ class PhysescsApp {
             (_alpha, elapsedS) => this.renderFrame(elapsedS) // Per-frame canvas render
         );
         this.activeLevel = null; // Currently mounted level module instance
-        this.activeLevelId = 1; // Current level numeric ID (1..5)
+        this.activeLevelId = 1; // Current retained level numeric ID (1..3)
         this.isGalleryMode = false; // Whether ?debug=placeholders gallery mode is active
         this.galleryTimeS = 0; // Elapsed animation time for gallery mode
     }
@@ -122,6 +123,9 @@ class PhysescsApp {
         if (this.dom.galleryBtn) {
             this.dom.galleryBtn.addEventListener('click', () => this.enterPlaceholderGallery()); // Open gallery
         }
+        if (this.dom.galleryBackBtn) {
+            this.dom.galleryBackBtn.addEventListener('click', () => this.exitPlaceholderGallery()); // Return from gallery
+        }
         window.addEventListener('resize', () => this.checkOrientationLock()); // Re-evaluate rotate overlay on resize
         window.addEventListener('orientationchange', () => this.checkOrientationLock()); // Re-evaluate on rotate
     }
@@ -142,6 +146,8 @@ class PhysescsApp {
         this.isGalleryMode = true; // Enable gallery rendering mode
         this.galleryTimeS = 0; // Reset gallery animation clock
         this.ui.showScreen('level'); // Show canvas stage screen
+        this.dom.galleryBackBtn.hidden = false; // Show gallery Back button
+        this.dom.helpBtn.hidden = true; // Hide level Help button in gallery mode
         this.renderer.resize(); // Recompute 1280x720 fitted dimensions now that stage is visible
         this.ui.setRotateOverlay(false); // Gallery adapts to any viewport without locking portrait
         this.ui.updateHud({
@@ -154,9 +160,24 @@ class PhysescsApp {
         this.loop.start(); // Start RAF animation loop
     }
 
+    /** Returns from the placeholder gallery to the default welcome page. */
+    exitPlaceholderGallery() {
+        this.loop.stop(); // Stop gallery animation loop
+        this.isGalleryMode = false; // Leave gallery mode
+        this.dom.galleryBackBtn.hidden = true; // Hide gallery-only Back button
+        this.dom.helpBtn.hidden = false; // Restore normal HUD Help button
+        this.ui.showScreen('welcome'); // Return to default welcome page
+
+        const url = new URL(window.location.href); // Inspect current URL
+        if (url.searchParams.has('debug')) {
+            url.searchParams.delete('debug'); // Remove gallery debug mode
+            window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`); // Update address bar
+        }
+    }
+
     /**
      * Initializes a level module, shows its dialogue box, and starts the simulation loop.
-     * @param {number} levelId - Numeric level ID (1..5).
+     * @param {number} levelId - Numeric level ID (1..3).
      */
     launchLevel(levelId) {
         const meta = LEVEL_META.find((item) => item.id === levelId); // Look up level metadata
@@ -165,7 +186,9 @@ class PhysescsApp {
             this.ui.showToast('Level not found.'); // Guard against invalid level IDs
             return; // Abort launch
         }
-        this.destroyActiveLevel(); // Dispose any prior level instance
+        this.destroyActiveLevel(); // Dispose of any prior level instance
+        this.dom.galleryBackBtn.hidden = true; // Hide gallery-only Back button
+        this.dom.helpBtn.hidden = false; // Show level Help button
         this.activeLevelId = levelId; // Track active level ID
         this.isGalleryMode = false; // Disable debug gallery mode
         const attempts = this.state.incrementAttempt(levelId); // Record new attempt number
@@ -208,7 +231,7 @@ class PhysescsApp {
 
     /**
      * Evaluates a completed level attempt, stores results, and shows the level result card.
-     * @param {number} levelId - Completed level ID (1..5).
+     * @param {number} levelId - Completed level ID (1..3).
      * @param {Object} rawOutcome - { rawScore, formulas, summary }.
      */
     handleLevelComplete(levelId, rawOutcome) {
@@ -226,7 +249,7 @@ class PhysescsApp {
 
     /**
      * Advances to Level 2 or Level 3, or shows the final campaign results after Level 3.
-     * @param {number} completedId - Just-finished level ID (1..5).
+     * @param {number} completedId - Just-finished level ID (1..3).
      */
     advanceFromLevel(completedId) {
         this.destroyActiveLevel(); // Clean up completed level
