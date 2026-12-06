@@ -1,0 +1,682 @@
+/**
+ * Global styles, palette CSS variables, responsive layout, keycaps, dialogue modal,
+ * and WCAG AA accessible button/form styles for PHYSESCS.
+ */
+
+:root {
+    /* Core 6-color project palette + accessible high-contrast fallbacks */
+    --color-gold: #DFBB24; /* Highlights, key caps, success, titles on dark */
+    --color-amber: #D4872F; /* Secondary buttons, accents, progress fills */
+    --color-burnt-orange: #C35B26; /* Primary action buttons, warnings, danger accents */
+    --color-brown: #6A463B; /* Panels, cards, scene mid-tones */
+    --color-dark-brown: #392726; /* Backgrounds, text on light surfaces */
+    --color-cream: #F0D8BF; /* Text on dark surfaces, light panels, dialogue boxes */
+    --color-white: #FFFFFF; /* Accessibility fallback */
+    --color-black: #000000; /* Accessibility fallback */
+
+    /* Semantic surface & foreground tokens checked by tools/contrast-check.js */
+    --bg-page: var(--color-dark-brown); /* Main dark page background */
+    --text-on-dark: var(--color-cream); /* Body copy on dark background (10.24:1) */
+    --title-on-dark: var(--color-gold); /* Headings & keycaps on dark background (7.55:1) */
+    --surface-mid: var(--color-brown); /* Mid-tone HUD and cards */
+    --text-on-mid: var(--color-cream); /* Text on brown surface (5.99:1) */
+    --surface-light: var(--color-cream); /* Dialogue & result panels */
+    --text-on-light: var(--color-dark-brown); /* Text on cream panels (10.24:1) */
+    --btn-primary-bg: var(--color-burnt-orange); /* Primary CTA background */
+    --btn-primary-text: var(--color-cream); /* Large bold primary button text (3.15:1 >= 3.0:1 AA Large) */
+    --btn-secondary-bg: var(--color-amber); /* Secondary CTA background */
+    --btn-secondary-text: var(--color-dark-brown); /* Secondary CTA text (4.90:1) */
+    --keycap-bg: var(--color-dark-brown); /* Keycap badge fill */
+    --keycap-text: var(--color-gold); /* Keycap glyph color (7.55:1) */
+
+    /* Layout & sizing tokens */
+    --radius-md: 12px; /* Standard card corner radius */
+    --radius-sm: 8px; /* Control corner radius */
+    --min-tap: 44px; /* Minimum touch target size */
+}
+
+/* Global reset & accessible base typography */
+*,
+*::before,
+*::after {
+    box-sizing: border-box; /* Include borders/padding inside element dimensions */
+}
+
+html,
+body {
+    margin: 0; /* Remove browser default margin */
+    padding: 0; /* Remove browser default padding */
+    min-height: 100%; /* Fill full viewport height */
+    background-color: var(--bg-page); /* Dark Brown backdrop */
+    color: var(--text-on-dark); /* Cream high-contrast body text */
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* Clean system sans stack */
+    font-size: clamp(1rem, 1.4vw, 1.125rem); /* Fluid accessible body scale */
+    line-height: 1.5; /* Comfortable reading line height */
+}
+
+/* Respect hidden attribute consistently across flex/grid containers */
+[hidden] {
+    display: none !important; /* Guarantee hidden sections stay invisible */
+}
+
+/* Visible high-contrast keyboard focus outline */
+:focus-visible {
+    outline: 3px solid var(--color-gold); /* Gold focus indicator */
+    outline-offset: 3px; /* Offset outside control edge */
+}
+
+.app-root {
+    min-height: 100vh; /* Span full screen height */
+    display: flex; /* Flex layout for active screen */
+    flex-direction: column; /* Stack content vertically */
+}
+
+.screen {
+    flex: 1; /* Fill available app height */
+    display: flex; /* Center screen content cleanly */
+    flex-direction: column; /* Vertical flow */
+    align-items: center; /* Horizontal centering */
+    justify-content: center; /* Vertical centering */
+    padding: clamp(0.75rem, 2vw, 1.5rem); /* Responsive screen padding */
+}
+
+/* Panel themes */
+.panel-dark {
+    background-color: var(--surface-mid); /* Brown card surface */
+    color: var(--text-on-mid); /* Cream text on Brown */
+    border: 2px solid var(--color-gold); /* Gold frame accent */
+    border-radius: var(--radius-md); /* Rounded card corners */
+    padding: clamp(1.25rem, 3vw, 2.25rem); /* Responsive interior spacing */
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45); /* Subtle elevation shadow */
+}
+
+.panel-cream {
+    background-color: var(--surface-light); /* Cream panel background */
+    color: var(--text-on-light); /* Dark Brown high-contrast text */
+    border: 3px solid var(--color-brown); /* Warm brown frame */
+    border-radius: var(--radius-md); /* Rounded corners */
+    padding: clamp(1.25rem, 3vw, 2rem); /* Generous padding */
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); /* Modal shadow */
+}
+
+/* Welcome screen & keycap title */
+.welcome-card {
+    max-width: 760px; /* Optimal reading line length */
+    width: 100%; /* Shrink cleanly on narrow phones */
+    text-align: center; /* Centered title layout */
+}
+
+.keycap-title {
+    display: flex; /* Align keycap letters in one flexible row */
+    flex-wrap: wrap; /* Wrap gracefully on ultra-narrow viewports */
+    justify-content: center; /* Center keycap row */
+    gap: clamp(0.2rem, 1vw, 0.65rem); /* Responsive spacing between keycaps */
+    margin: 0 0 1rem; /* Bottom spacing */
+}
+
+.keycap {
+    display: inline-flex; /* Center letter inside keycap box */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+    min-width: clamp(1.85rem, 8.2vw, 3.25rem); /* Fits 8 keycaps on one row at 390px */
+    min-height: clamp(2.1rem, 8.2vw, 3.25rem); /* Proportional keycap height */
+    padding: 0.2rem 0.4rem; /* Inner breathing room */
+    background-color: var(--keycap-bg); /* Dark Brown keycap fill */
+    color: var(--keycap-text); /* Gold keycap letter */
+    border: 2px solid var(--color-gold); /* Key rim */
+    border-bottom-width: 5px; /* 3D physical keycap bevel */
+    border-radius: var(--radius-sm); /* Keycap corner radius */
+    font-weight: 800; /* Bold keycap face */
+    font-size: clamp(1.1rem, 3.8vw, 1.85rem); /* Prominent display size */
+}
+
+.keycap-accent {
+    border-color: var(--color-amber); /* Accent border for "ESC" keys inside PHYSESCS */
+}
+
+.keycap-small {
+    min-width: auto; /* Fit full key names like Enter/Space */
+    min-height: 2.2rem; /* Compact dialogue header height */
+    font-size: 1rem; /* Readable badge size */
+    padding: 0.2rem 0.75rem; /* Horizontal badge padding */
+}
+
+.tagline {
+    color: var(--title-on-dark); /* Gold subtitle on Brown? Wait: use Cream on Brown or Dark container */
+    background-color: var(--color-dark-brown); /* Ensure Gold sits on Dark Brown (7.55:1) */
+    display: inline-block; /* Fit pill around tagline */
+    padding: 0.35rem 0.9rem; /* Pill padding */
+    border-radius: var(--radius-sm); /* Rounded pill */
+    font-weight: 700; /* Bold emphasis */
+    margin: 0 0 1rem; /* Bottom gap */
+}
+
+.welcome-message {
+    margin: 0 auto 1.5rem; /* Center paragraph */
+    max-width: 60ch; /* Comfortable line measure */
+}
+
+.welcome-actions,
+.result-actions {
+    display: flex; /* Side-by-side buttons */
+    flex-wrap: wrap; /* Stack cleanly on small phones */
+    justify-content: center; /* Center button group */
+    gap: 0.85rem; /* Space between buttons */
+}
+
+/* Accessible button system */
+.btn {
+    min-height: var(--min-tap); /* Enforce 44px minimum touch height */
+    min-width: var(--min-tap); /* Enforce 44px minimum touch width */
+    padding: 0.65rem 1.35rem; /* Generous click target padding */
+    border-radius: var(--radius-sm); /* Rounded button corners */
+    border: 2px solid transparent; /* Border placeholder for hover/focus */
+    cursor: pointer; /* Pointer affordance */
+    font-family: inherit; /* Match UI typography */
+    line-height: 1.2; /* Tight button label alignment */
+    transition: transform 0.12s ease, filter 0.12s ease; /* Subtle press feedback */
+}
+
+.btn:hover {
+    filter: brightness(1.06); /* Gentle hover highlight */
+}
+
+.btn:active {
+    transform: translateY(1px); /* Tactile press depression */
+}
+
+/* Primary button uses >= 19px bold text so Burnt Orange + Cream passes WCAG AA Large Text (>= 3.0:1) */
+.btn-primary {
+    background-color: var(--btn-primary-bg); /* Burnt Orange background */
+    color: var(--btn-primary-text); /* Cream bold text */
+    font-size: clamp(1.1875rem, 2.2vw, 1.35rem); /* >= 19px large text size */
+    font-weight: 700; /* Bold weight for WCAG large-text compliance */
+    border-color: var(--color-dark-brown); /* High-contrast button edge */
+}
+
+.btn-secondary {
+    background-color: var(--btn-secondary-bg); /* Amber background */
+    color: var(--btn-secondary-text); /* Dark Brown text (4.90:1) */
+    font-size: 1rem; /* Standard accessible button text */
+    font-weight: 700; /* Bold label */
+    border-color: var(--color-dark-brown); /* Crisp edge */
+}
+
+.btn-icon {
+    padding: 0.4rem 0.85rem; /* Square-ish help icon padding */
+    font-size: 1.15rem; /* Clear "?" glyph */
+}
+
+/* Active Level Stage & HUD */
+.level-screen {
+    justify-content: flex-start; /* Anchor HUD at top of stage */
+    padding: 0.65rem; /* Tighter edge padding for maximum canvas space */
+    gap: 0.6rem; /* Gap between HUD and canvas */
+}
+
+.hud-bar {
+    width: 100%; /* Full stage width */
+    max-width: 1280px; /* Match logical canvas width */
+    background-color: var(--surface-mid); /* Brown HUD panel */
+    color: var(--text-on-mid); /* Cream text on Brown (5.99:1) */
+    border: 2px solid var(--color-amber); /* Amber HUD border */
+    border-radius: var(--radius-sm); /* Rounded HUD bar */
+    padding: 0.5rem 0.9rem; /* HUD interior padding */
+    display: flex; /* Horizontal split between meta and controls */
+    flex-wrap: wrap; /* Wrap cleanly on narrow screens */
+    align-items: center; /* Vertical alignment */
+    justify-content: space-between; /* Spread left and right groups */
+    gap: 0.5rem 1rem; /* Row and column gap */
+}
+
+.hud-meta,
+.hud-controls {
+    display: flex; /* Inline HUD items */
+    flex-wrap: wrap; /* Wrap gracefully on phones */
+    align-items: center; /* Vertical alignment */
+    gap: 0.75rem; /* Item spacing */
+}
+
+.hud-title {
+    font-weight: 700; /* Bold level heading */
+    background-color: var(--color-dark-brown); /* Dark Brown pill */
+    color: var(--title-on-dark); /* Gold text on Dark Brown (7.55:1) */
+    padding: 0.2rem 0.6rem; /* Badge padding */
+    border-radius: 6px; /* Badge radius */
+}
+
+.hud-stat,
+.hud-readouts {
+    font-variant-numeric: tabular-nums; /* Prevent digit jitter during live updates */
+    font-weight: 600; /* Readable HUD numbers */
+}
+
+.stage-container {
+    position: relative; /* Anchor overlay controls over canvas */
+    width: 100%; /* Fill available width */
+    max-width: 1280px; /* Cap at logical canvas width */
+    flex: 1; /* Stretch vertically in level-screen */
+    min-height: 260px; /* Ensure visible stage even on short windows */
+    display: flex; /* Center letterboxed canvas */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+    background-color: var(--color-dark-brown); /* Letterbox bars match dark theme */
+    border-radius: var(--radius-sm); /* Subtle corner rounding */
+    overflow: hidden; /* Clip canvas cleanly */
+}
+
+.canvas-slot {
+    position: absolute; /* Fill full stage container regardless of prior canvas size */
+    inset: 0; /* Stretch to all four edges of stage-container */
+    display: flex; /* Center canvas inside slot */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+}
+
+/* Split DOM + Canvas layout used by Level 1 so forms work in desktop and portrait mobile */
+.stage-container.stage-container--split {
+    display: grid; /* Two-column on desktop, stacked on mobile */
+    grid-template-columns: minmax(0, 1.15fr) minmax(350px, 0.85fr); /* Canvas left, form panel right */
+    align-items: stretch; /* Match column heights */
+    gap: 0.75rem; /* Space between canvas and Level 1 controls */
+    overflow: visible; /* Allow scrolling on mobile without clipping */
+    flex: 0 1 auto; /* Size naturally to content height */
+}
+
+.stage-container--split .canvas-slot {
+    position: static; /* Return to grid flow in split Level 1 layout */
+    width: 100%; /* Fill left grid column */
+    height: 100%; /* Match column height */
+    min-height: 420px; /* Generous canvas area on desktop */
+    background-color: var(--color-dark-brown); /* Letterbox match */
+    border-radius: var(--radius-sm); /* Match panel corners */
+}
+
+.stage-container--split .level-dom-layer {
+    position: static; /* Participate in normal flow beside/below canvas */
+    pointer-events: auto; /* Enable interaction on all Level 1 controls */
+}
+
+#game-canvas {
+    display: block; /* Remove inline canvas bottom whitespace */
+    touch-action: none; /* Prevent browser scroll/zoom during touch gestures */
+    border: 2px solid var(--color-brown); /* Subtle canvas frame */
+}
+
+.level-dom-layer {
+    position: absolute; /* Overlay for Level 1 DOM controls */
+    inset: 0; /* Cover full stage container */
+    pointer-events: none; /* Allow canvas events through unless child opts in */
+}
+
+/* Level 1 Calibration Panel Styles */
+.l1-panel {
+    background-color: var(--surface-light); /* Cream panel surface */
+    color: var(--text-on-light); /* Dark Brown high-contrast text (10.24:1) */
+    border: 2px solid var(--color-brown); /* Warm panel border */
+    border-radius: var(--radius-md); /* Rounded panel */
+    padding: 1rem; /* Interior padding */
+    display: flex; /* Vertical stack */
+    flex-direction: column; /* Stack steps vertically */
+    gap: 0.85rem; /* Vertical section spacing */
+}
+
+.l1-steps {
+    display: grid; /* 4 equal step indicator pills */
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4-column step progress bar */
+    gap: 0.35rem; /* Pill gap */
+}
+
+.l1-step-pill {
+    text-align: center; /* Center step label */
+    padding: 0.35rem 0.25rem; /* Compact pill padding */
+    border-radius: 6px; /* Pill corners */
+    font-size: 0.82rem; /* Compact readable label */
+    font-weight: 700; /* Bold label */
+    background-color: var(--color-brown); /* Inactive step fill */
+    color: var(--color-cream); /* Cream text on Brown (5.99:1) */
+}
+
+.l1-step-pill.is-active {
+    background-color: var(--color-dark-brown); /* Active step Dark Brown fill */
+    color: var(--color-gold); /* Gold text on Dark Brown (7.55:1) */
+    border: 2px solid var(--color-gold); /* Active outline */
+}
+
+.l1-step-pill.is-done {
+    background-color: var(--color-amber); /* Completed step Amber fill */
+    color: var(--color-dark-brown); /* Dark Brown text on Amber (4.90:1) */
+}
+
+.l1-field {
+    display: flex; /* Label + input stack */
+    flex-direction: column; /* Vertical layout */
+    gap: 0.3rem; /* Spacing between label and input */
+}
+
+.l1-field label,
+.l1-group-label {
+    font-weight: 700; /* Bold accessible field label */
+    font-size: 0.95rem; /* Crisp label size */
+}
+
+.l1-error {
+    margin: 0; /* Reset paragraph margin */
+    padding: 0.3rem 0.55rem; /* Error badge padding */
+    background-color: var(--color-dark-brown); /* High-contrast dark backdrop */
+    color: var(--color-gold); /* Gold warning text on Dark Brown (7.55:1) */
+    border-left: 4px solid var(--color-burnt-orange); /* Visual warning accent */
+    border-radius: 4px; /* Subtle rounding */
+    font-size: 0.88rem; /* Readable inline error size */
+    font-weight: 600; /* Semi-bold emphasis */
+}
+
+.l1-gender-grid {
+    display: grid; /* Side-by-side Male / Female cards */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Two equal columns */
+    gap: 0.65rem; /* Card gap */
+}
+
+.l1-gender-card {
+    min-height: 52px; /* Generous touch target */
+    padding: 0.65rem; /* Card padding */
+    border-radius: var(--radius-sm); /* Card corners */
+    border: 2px solid var(--color-brown); /* Unselected border */
+    background-color: var(--color-white); /* White unselected card */
+    color: var(--color-dark-brown); /* Dark Brown text (14.07:1) */
+    font-weight: 700; /* Bold label */
+    font-size: 1rem; /* Standard size */
+    cursor: pointer; /* Pointer affordance */
+}
+
+.l1-gender-card.is-selected {
+    background-color: var(--color-dark-brown); /* Selected Dark Brown card */
+    color: var(--color-gold); /* Selected Gold text (7.55:1) */
+    border-color: var(--color-gold); /* Highlight ring */
+}
+
+.l1-row {
+    display: flex; /* Horizontal control row */
+    flex-wrap: wrap; /* Wrap cleanly on narrow phones */
+    align-items: center; /* Vertical alignment */
+    gap: 0.5rem; /* Spacing */
+}
+
+.l1-btn-grid {
+    display: grid; /* 4 fine pixel adjustment buttons */
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4 equal buttons */
+    gap: 0.4rem; /* Button gap */
+}
+
+.l1-conversion-box {
+    background-color: var(--color-dark-brown); /* High-contrast dark readout box */
+    color: var(--color-cream); /* Cream readout text (10.24:1) */
+    border: 2px solid var(--color-amber); /* Amber border */
+    border-radius: var(--radius-sm); /* Rounded box */
+    padding: 0.6rem 0.8rem; /* Readout padding */
+    display: flex; /* Spread conversion and last edit badge */
+    flex-wrap: wrap; /* Wrap cleanly */
+    justify-content: space-between; /* Left/right alignment */
+    align-items: center; /* Vertical center */
+    gap: 0.4rem; /* Gap */
+}
+
+.l1-conversion-main {
+    color: var(--color-gold); /* Gold live conversion value (7.55:1) */
+    font-weight: 700; /* Bold value */
+    font-variant-numeric: tabular-nums; /* Stable digit width */
+}
+
+.l1-weight-tray {
+    display: flex; /* Flexible tray of mass weight chips */
+    flex-wrap: wrap; /* Wrap cleanly across rows */
+    gap: 0.45rem; /* Chip spacing */
+}
+
+.l1-weight-chip {
+    min-height: var(--min-tap); /* >= 44px touch height */
+    min-width: 68px; /* Easy tap target */
+    padding: 0.4rem 0.65rem; /* Chip padding */
+    border-radius: var(--radius-sm); /* Chip corners */
+    border: 2px solid var(--color-dark-brown); /* Crisp outline */
+    font-weight: 700; /* Bold weight label */
+    font-size: 0.92rem; /* Clear label */
+    cursor: grab; /* Drag affordance */
+    touch-action: none; /* Smooth pointer dragging on mobile */
+    user-select: none; /* Prevent text selection while dragging */
+}
+
+/* Distinct shade and accessible text for each of the 7 weight denominations */
+.l1-w-20000 { background-color: var(--color-dark-brown); color: var(--color-gold); }
+.l1-w-10000 { background-color: var(--color-brown); color: var(--color-cream); }
+.l1-w-5000 { background-color: var(--color-amber); color: var(--color-dark-brown); }
+.l1-w-1000 { background-color: var(--color-gold); color: var(--color-dark-brown); }
+.l1-w-100 { background-color: var(--color-burnt-orange); color: var(--color-black); }
+.l1-w-50 { background-color: var(--color-cream); color: var(--color-dark-brown); }
+.l1-w-10 { background-color: var(--color-white); color: var(--color-dark-brown); }
+
+.l1-pan-chips {
+    display: flex; /* Placed weights summary chips */
+    flex-wrap: wrap; /* Wrap cleanly */
+    gap: 0.35rem; /* Chip spacing */
+}
+
+.l1-pan-chip {
+    min-height: 36px; /* Compact clickable remove pill */
+    padding: 0.25rem 0.55rem; /* Pill padding */
+    border-radius: 6px; /* Pill radius */
+    border: 1px solid var(--color-dark-brown); /* Crisp edge */
+    background-color: var(--color-brown); /* Mid-tone chip */
+    color: var(--color-cream); /* Cream text (5.99:1) */
+    font-size: 0.85rem; /* Compact label */
+    font-weight: 600; /* Readable text */
+    cursor: pointer; /* Tap to remove */
+}
+
+.l1-range {
+    width: 100%; /* Full width height slider */
+    min-height: var(--min-tap); /* Easy touch drag track */
+    accent-color: var(--color-burnt-orange); /* Palette-matched slider thumb */
+}
+
+/* Level 2 End-of-Run Comparison Table & Quiz Overlay */
+.l2-lesson-overlay {
+    position: absolute; /* Overlay centered inside stage-container */
+    inset: 0; /* Cover canvas stage */
+    display: flex; /* Center card */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+    padding: 0.75rem; /* Safe margin */
+    background-color: rgba(57, 39, 38, 0.88); /* Dark Brown scrim */
+    pointer-events: auto; /* Capture form interaction */
+    overflow-y: auto; /* Scroll cleanly on short landscape phones */
+}
+
+.l2-lesson-card {
+    max-width: 720px; /* Optimal table width */
+    width: 100%; /* Shrink smoothly on mobile */
+    max-height: 100%; /* Keep within stage */
+    overflow-y: auto; /* Allow vertical scroll inside card on 390px height */
+}
+
+.l2-table {
+    width: 100%; /* Full card width */
+    border-collapse: collapse; /* Crisp cell borders */
+    margin: 0.65rem 0; /* Vertical spacing */
+    font-size: 0.92rem; /* Compact readable table text */
+}
+
+.l2-table th,
+.l2-table td {
+    border: 1px solid var(--color-brown); /* Table gridlines */
+    padding: 0.4rem 0.55rem; /* Cell padding */
+    text-align: left; /* Left-align text */
+}
+
+.l2-table th {
+    background-color: var(--color-dark-brown); /* Dark header fill */
+    color: var(--color-gold); /* Gold header text (7.55:1) */
+}
+
+/* Modal & Result Cards */
+.modal-backdrop,
+.rotate-overlay {
+    position: fixed; /* Cover full viewport */
+    inset: 0; /* Pin to all edges */
+    background-color: rgba(57, 39, 38, 0.86); /* Semi-transparent Dark Brown scrim */
+    display: flex; /* Center modal box */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+    padding: 1rem; /* Safe screen margin */
+    z-index: 30; /* Sit above canvas and HUD */
+}
+
+.dialogue-box,
+.result-card,
+.final-card,
+.rotate-card {
+    max-width: 660px; /* Readable modal width */
+    width: 100%; /* Responsive mobile width */
+}
+
+.dialogue-header {
+    display: flex; /* Align keycap and title */
+    align-items: center; /* Vertical center */
+    gap: 0.75rem; /* Space between badge and title */
+    margin-bottom: 0.75rem; /* Header spacing */
+}
+
+.dialogue-header h2,
+.result-card h2,
+.final-card h2 {
+    margin: 0; /* Remove default heading margins */
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem); /* Fluid heading scale */
+}
+
+.dialogue-section {
+    background-color: rgba(106, 70, 59, 0.12); /* Subtle Brown tint on Cream */
+    border-left: 4px solid var(--color-brown); /* Visual callout bar */
+    padding: 0.65rem 0.9rem; /* Callout padding */
+    border-radius: 6px; /* Rounded right corners */
+    margin: 0.75rem 0; /* Vertical spacing */
+}
+
+.dialogue-section h3,
+.formula-box h3,
+.mastered-box h3 {
+    margin: 0 0 0.3rem; /* Compact subheading spacing */
+    font-size: 1rem; /* Clear section label */
+}
+
+.dialogue-section p {
+    margin: 0; /* Remove trailing margin */
+}
+
+.dialogue-footer {
+    display: flex; /* Align Start button right */
+    justify-content: flex-end; /* Right-aligned primary action */
+    margin-top: 1rem; /* Space above Start button */
+}
+
+.result-metrics {
+    display: flex; /* Side-by-side score and stars */
+    flex-wrap: wrap; /* Wrap on small screens */
+    gap: 1rem; /* Spacing */
+    align-items: center; /* Vertical alignment */
+    margin: 0.75rem 0; /* Vertical spacing */
+}
+
+.result-score,
+.result-stars {
+    background-color: var(--color-dark-brown); /* High-contrast dark pill */
+    color: var(--color-gold); /* Gold metrics on Dark Brown (7.55:1) */
+    padding: 0.35rem 0.85rem; /* Pill padding */
+    border-radius: var(--radius-sm); /* Pill radius */
+    font-weight: 700; /* Bold emphasis */
+}
+
+.formula-list,
+.final-levels,
+.mastered-list {
+    padding-left: 1.25rem; /* Standard list indent */
+    margin: 0.4rem 0 1rem; /* Vertical list spacing */
+}
+
+.final-levels li {
+    display: flex; /* Split level name and score */
+    justify-content: space-between; /* Align score right */
+    gap: 0.5rem; /* Minimum gap */
+    padding: 0.25rem 0; /* Row spacing */
+    border-bottom: 1px solid rgba(57, 39, 38, 0.2); /* Subtle divider */
+}
+
+/* Form controls (used in Level 1 and shared inputs) */
+input[type="text"],
+input[type="number"],
+select {
+    min-height: var(--min-tap); /* Accessible tap height */
+    padding: 0.5rem 0.75rem; /* Input padding */
+    border: 2px solid var(--color-brown); /* Clear input border */
+    border-radius: var(--radius-sm); /* Input radius */
+    background-color: var(--color-white); /* Crisp white input background */
+    color: var(--color-dark-brown); /* Dark Brown input text (14.07:1) */
+    font-size: 1rem; /* Prevent iOS auto-zoom (<16px) */
+}
+
+/* Toast banner */
+.toast-banner {
+    position: fixed; /* Float near bottom edge */
+    bottom: 1rem; /* Bottom margin */
+    left: 50%; /* Center horizontally */
+    transform: translateX(-50%); /* Exact centering */
+    background-color: var(--color-dark-brown); /* Dark Brown surface */
+    color: var(--color-gold); /* Gold text on Dark Brown (7.55:1) */
+    border: 2px solid var(--color-gold); /* Gold border */
+    border-radius: var(--radius-sm); /* Rounded toast */
+    padding: 0.65rem 1.2rem; /* Toast padding */
+    font-weight: 600; /* Readable status text */
+    z-index: 40; /* Above modals */
+}
+
+/* Tablet breakpoint (~900px) */
+@media (max-width: 900px) {
+    .hud-bar {
+        padding: 0.45rem 0.7rem; /* Slightly tighter HUD padding */
+    }
+
+    .stage-container.stage-container--split {
+        grid-template-columns: 1fr; /* Stack canvas above Level 1 controls on portrait/tablet */
+    }
+
+    .stage-container--split .canvas-slot {
+        min-height: 210px; /* Compact 16:9 canvas preview above portrait forms */
+        aspect-ratio: 16 / 9; /* Maintain 16:9 canvas container ratio */
+    }
+}
+
+/* Mobile breakpoint (~600px) */
+@media (max-width: 600px) {
+    .welcome-actions .btn,
+    .result-actions .btn,
+    .dialogue-footer .btn {
+        width: 100%; /* Full-width ergonomic thumb targets on narrow phones */
+    }
+
+    .hud-readouts {
+        font-size: 0.9rem; /* Compact readout text on 390px screens */
+    }
+
+    .l1-btn-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2x2 button grid on narrow phones */
+    }
+}
+
+/* Respect user reduced motion setting */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.001ms !important; /* Disable UI motion transitions */
+        animation-duration: 0.001ms !important; /* Disable CSS animations */
+    }
+}

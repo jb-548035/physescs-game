@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- Single-page shell for PHYSESCS educational physics game (ES Modules, zero build step) -->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8"> <!-- UTF-8 character encoding -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsive mobile viewport -->
+    <title>PHYSESCS — Interactive Physics 101 Game</title> <!-- Browser tab title -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23392726'/><text x='32' y='44' text-anchor='middle' font-size='36' font-weight='bold' fill='%23DFBB24'>P</text></svg>">
+    <!-- Inline keycap favicon -->
+    <link rel="stylesheet" href="style.css"> <!-- Global palette and responsive stylesheet -->
+</head>
+
+<body>
+    <!-- Main application root landmark -->
+    <main id="app-root" class="app-root">
+
+        <!-- 1. Welcome Screen -->
+        <section id="welcome-screen" class="screen welcome-screen" aria-labelledby="welcome-heading">
+            <div class="welcome-card panel-dark">
+                <!-- Keycap title spelling P H Y S E S C S -->
+                <h1 id="welcome-heading" class="keycap-title" aria-label="PHYSESCS">
+                    <span class="keycap" aria-hidden="true">P</span>
+                    <span class="keycap" aria-hidden="true">H</span>
+                    <span class="keycap" aria-hidden="true">Y</span>
+                    <span class="keycap" aria-hidden="true">S</span>
+                    <span class="keycap keycap-accent" aria-hidden="true">E</span>
+                    <span class="keycap keycap-accent" aria-hidden="true">S</span>
+                    <span class="keycap keycap-accent" aria-hidden="true">C</span>
+                    <span class="keycap" aria-hidden="true">S</span>
+                </h1>
+                <p class="tagline">Physics meets every key on your keyboard — 3 levels from calibration to balance.</p>
+                <p class="welcome-message">
+                    Welcome, explorer! Master Measurement (<strong>Enter</strong>), Vectors (<strong>Shift</strong>),
+                    and
+                    Tension Forces (<strong>Ctrl</strong>) to complete your Physics 101 journey.
+                </p>
+                <div class="welcome-actions">
+                    <button id="play-btn" class="btn btn-primary" type="button" aria-label="Play PHYSESCS">
+                        Play (Enter)
+                    </button>
+                    <button id="gallery-btn" class="btn btn-secondary" type="button"
+                        aria-label="View animated placeholder gallery">
+                        Placeholder Gallery
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Active Level Stage Screen -->
+        <section id="level-screen" class="screen level-screen" hidden aria-label="Active game level">
+            <!-- Top HUD strip -->
+            <header class="hud-bar" aria-label="Game status HUD">
+                <div class="hud-meta">
+                    <span id="hud-title" class="hud-title">Level 1</span>
+                    <span id="hud-timer" class="hud-stat">Time: 0.0 s</span>
+                    <span id="hud-attempts" class="hud-stat">Attempts: 1</span>
+                </div>
+                <div class="hud-controls">
+                    <span id="hud-readouts" class="hud-readouts" aria-live="polite">Ready</span>
+                    <button id="hud-help-btn" class="btn btn-secondary btn-icon" type="button"
+                        aria-label="Open level instructions and physics help">
+                        ?
+                    </button>
+                </div>
+            </header>
+
+            <!-- Letterboxed 16:9 Canvas Stage + optional Level 1 DOM overlay -->
+            <div id="stage-container" class="stage-container">
+                <div class="canvas-slot">
+                    <canvas id="game-canvas" width="1280" height="720"
+                        aria-label="PHYSESCS interactive physics scene"></canvas>
+                </div>
+                <div id="level-dom-layer" class="level-dom-layer"></div>
+            </div>
+        </section>
+
+        <!-- 3. Per-Level Result Card Screen -->
+        <section id="result-screen" class="screen result-screen" hidden aria-labelledby="result-title">
+            <div class="result-card panel-cream">
+                <h2 id="result-title">Level Complete</h2>
+                <div class="result-metrics">
+                    <span id="result-score" class="result-score">0 / 100</span>
+                    <span id="result-stars" class="result-stars">☆☆☆</span>
+                </div>
+                <p id="result-summary" class="result-summary"></p>
+                <div class="formula-box">
+                    <h3>Physics Formulas With Your Numbers</h3>
+                    <ul id="result-formulas" class="formula-list"></ul>
+                </div>
+                <div class="result-actions">
+                    <button id="result-retry-btn" class="btn btn-secondary" type="button">Retry Level</button>
+                    <button id="result-next-btn" class="btn btn-primary" type="button">Next Level</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Final Campaign Summary Screen -->
+        <section id="final-screen" class="screen final-screen" hidden aria-labelledby="final-heading">
+            <div class="final-card panel-cream">
+                <h2 id="final-heading">Campaign Complete — Physics 101 Mastered!</h2>
+                <div id="final-profile" class="final-profile"></div>
+                <h3>Level Breakdown</h3>
+                <ul id="final-levels" class="final-levels"></ul>
+                <p id="final-totals" class="final-totals"></p>
+                <div class="mastered-box">
+                    <h3>Concepts You Mastered</h3>
+                    <ul class="mastered-list">
+                        <li>Measurement, Unit Conversions, Weight Force &amp; BMI (Enter)</li>
+                        <li>Vector Addition, Components &amp; Distance vs. Displacement (Shift)</li>
+                        <li>Static Equilibrium, Sag &amp; Asymmetric Rope Tension (Ctrl)</li>
+                    </ul>
+                </div>
+                <button id="play-again-btn" class="btn btn-primary" type="button">Play Again</button>
+            </div>
+        </section>
+
+        <!-- 5. Level Intro / Help Dialogue Modal -->
+        <div id="dialogue-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true"
+            aria-labelledby="dialogue-title">
+            <div class="dialogue-box panel-cream">
+                <div class="dialogue-header">
+                    <span id="dialogue-keycap" class="keycap keycap-small">Enter</span>
+                    <h2 id="dialogue-title">Level Title</h2>
+                </div>
+                <p id="dialogue-story" class="dialogue-story"></p>
+                <div class="dialogue-section">
+                    <h3>Physics Concept</h3>
+                    <p id="dialogue-concept"></p>
+                </div>
+                <div class="dialogue-section">
+                    <h3>How to Play</h3>
+                    <p id="dialogue-controls"></p>
+                </div>
+                <div class="dialogue-footer">
+                    <button id="dialogue-start-btn" class="btn btn-primary" type="button">Start</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Portrait Phone Rotation Overlay (Levels 2-5) -->
+        <div id="rotate-overlay" class="rotate-overlay" hidden role="alert">
+            <div class="panel-cream rotate-card">
+                <h2>Rotate Your Device</h2>
+                <p>This physics stage plays best in landscape mode. Please rotate your phone sideways to continue.</p>
+            </div>
+        </div>
+
+        <!-- 7. Accessible Toast Notification -->
+        <div id="toast-banner" class="toast-banner" hidden role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Load ES module entry point -->
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+{
+  "type": "module",
+  "devDependencies": {
+    "docx": "^9.16.2"
+  }
+}
